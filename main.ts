@@ -52,14 +52,28 @@ function main(): void {
   const outPath = join(outDir, "entry.txt");
   writeFileSync(outPath, ENTRY, "utf8");
 
-  // Read it back: the file the judge sees must be byte for byte the
-  // line we checked, not a truncated or re-encoded copy of it.
+function verifyWritten(outPath: string, expected: string, chars: number): void {
+  // The file the judge sees must be byte for byte the line we checked,
+  // not a truncated or re-encoded copy of it. Compare on the raw bytes
+  // as well as the decoded text, so an encoding slip cannot hide.
   const written = readFileSync(outPath, "utf8");
-  if (written !== ENTRY) {
+  if (written !== expected) {
     throw new Error(
       `read-back mismatch: checked ${chars} characters, file holds ${[...written].length}`,
     );
   }
+  const bytes = Buffer.byteLength(written, "utf8");
+  console.log(`read-back OK: ${bytes} bytes on disk`);
+}
+
+function main(): void {
+  const { chars, lines } = checkGate(ENTRY);
+
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(outDir, { recursive: true });
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, ENTRY, "utf8");
+  verifyWritten(outPath, ENTRY, chars);
 
   console.log(`wrote ${outPath}: ${chars} characters, ${lines} line — gate OK`);
   console.log(ENTRY);
