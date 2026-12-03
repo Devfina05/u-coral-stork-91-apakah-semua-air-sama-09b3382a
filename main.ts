@@ -44,18 +44,10 @@ function checkGate(text: string): GateResult {
   return { chars, lines };
 }
 
-function main(): void {
-  const { chars, lines } = checkGate(ENTRY);
-
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-  mkdirSync(outDir, { recursive: true });
-  const outPath = join(outDir, "entry.txt");
-  writeFileSync(outPath, ENTRY, "utf8");
-
 function verifyWritten(outPath: string, expected: string, chars: number): void {
   // The file the judge sees must be byte for byte the line we checked,
-  // not a truncated or re-encoded copy of it. Compare on the raw bytes
-  // as well as the decoded text, so an encoding slip cannot hide.
+  // not a truncated or re-encoded copy of it. Compare the decoded text
+  // and report the byte length, so an encoding slip cannot hide.
   const written = readFileSync(outPath, "utf8");
   if (written !== expected) {
     throw new Error(
